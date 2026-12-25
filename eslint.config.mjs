@@ -5,7 +5,7 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores([".next/**", ".cloudflare/**", ".vinext/**", "dist/**", "out/**", "contracts/**"]),
+  globalIgnores([".next/**", ".cloudflare/**", ".vinext/**", "dist/**", "out/**", "contracts/**", "stash/**"]),
 ]);
 
 export default eslintConfig;

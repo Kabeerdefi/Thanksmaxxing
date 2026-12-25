@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>STASHED · Christmas hide and seek</title>
+<meta name="description" content="Hide it. Find theirs. A Christmas hide-and-seek game for the whole family, on your phones.">
+<meta property="og:title" content="STASHED · Christmas hide and seek">
+<meta property="og:description" content="Hide it. Find theirs. Teams, a whole house, one link.">
+<meta name="theme-color" content="#060a1f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=21">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
+  <script src="https://accounts.google.com/gsi/client" async></script>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<button id="btnHelp" class="iconbtn glass" aria-label="How to play">?</button>
+<button id="btnMusic" class="iconbtn glass" aria-label="Music">🔇</button>
+
+<!-- HOME -->
+<section id="home" class="screen on">
+  <div class="home-wrap">
+    <canvas id="showcase"></canvas>
+    <div class="logo"><h1 class="wordmark">STASHED</h1><p class="tag">Christmas hide and seek · teams · one house</p></div>
+    <!-- onboarding: first visit -->
+    <div class="glass card onboard" id="onboard">
+      <div class="ob-step on" data-step="0">
+        <h2 class="ob-title">Sign in to play</h2>
+        <p class="ob-sub">Sign in with Google, then pick your username and look.</p>
+        <div id="gWrap" class="g-wrap"><div id="gBtn"></div><p class="ob-sub" id="gWait">Loading Google sign-in…</p></div>
+      </div>
+      <div class="ob-step" data-step="1">
+        <div class="ob-n">1 / 2</div>
+        <h2 class="ob-title">Pick a username</h2>
+        <input id="name" maxlength="18" placeholder="e.g. Uncle Tony" autocomplete="off">
+        <button class="btn btn-gold big" data-next id="obName">Next</button>
+      </div>
+      <div class="ob-step" data-step="2">
+        <div class="ob-n">2 / 2</div>
+        <h2 class="ob-title">Pick your look</h2>
+        <div class="ob-preview"><div id="obPreview"></div><b id="obPreviewName"></b></div>
+        <div class="av-grid" id="avGrid"></div>
+        <input type="file" id="pfpFile" accept="image/*" hidden>
+        <button class="btn btn-gold big" id="obDone">Done 🎄</button>
+      </div>
+    </div>
+    <!-- returning player -->
+    <div class="glass card home-card" id="homeMain">
+      <div class="me-chip"><div id="meAv"></div><div><div class="lbl" style="margin:0">Playing as</div><b id="meName"></b></div><button class="btn btn-ghost tiny" id="btnEdit">Edit</button><button class="btn btn-ghost tiny" id="btnSignOut">Sign out</button></div>
+      <button id="btnCreate" class="btn btn-gold big">Start a room 🎄</button>
+      <div class="or"><span>or join your family</span></div>
+      <div class="join-row">
+        <input id="code" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters">
+        <button id="btnJoin" class="btn btn-ice">Join</button>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step glass"><div class="n">01</div><div class="e">🎁</div><b>Hide</b><span>Stash your item anywhere in the house</span></div>
+      <div class="step glass"><div class="n">02</div><div class="e">🔦</div><b>Seek</b><span>Hunt the other team's items</span></div>
+      <div class="step glass"><div class="n">03</div><div class="e">🏆</div><b>Win</b><span>Best of 3 rounds takes Christmas</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- LOBBY -->
+<section id="lobby" class="screen">
+  <div class="lobby-wrap">
+    <div class="glass card code-card">
+      <div class="lbl">Room code</div>
+      <div id="roomCode" class="code-tiles"></div>
+      <button id="btnInvite" class="btn btn-ice small">Invite family 🔗</button>
+    </div>
+    <div id="pool" class="glass card pool"></div>
+    <div class="teams" id="teams"></div>
+    <div class="lobby-actions">
+      <button id="btnBot" class="btn btn-ghost host-only">Add a bot 🤖</button>
+      <button id="btnShuffle" class="btn btn-gold host-only">Shuffle teams 🎲</button>
+    </div>
+    <button id="btnStart" class="btn btn-gold big host-only">Start the game</button>
+    <div class="lobby-actions"><button id="btnLeave" class="btn btn-ghost small">Leave room</button><button id="btnClose" class="btn btn-red small host-only">Close room</button></div>
+    <p id="waitHost" class="muted guest-only waitdots">Waiting for the host to start</p>
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="game" class="screen">
+  <div id="view"><div id="stage"></div></div>
+  <div class="vign"></div>
+  <div class="cross"></div>
+  <div id="fade" class="fade"></div>
+  <div id="roomname" class="roomname"></div>
+  <div class="hud-top">
+    <div class="glass hud-bar">
+      <div class="phase" id="phaseLbl">HIDE</div>
+      <div class="clockwrap"><div class="clock" id="clock">0:35</div><div class="tbar" id="tbar"><i></i></div></div>
+      <div class="score" id="scoreLbl"></div>
+    </div>
+    <div class="glass mission" id="mission"></div>
+  </div>
+  <div class="toasts" id="toasts"></div>
+  <div class="hud-bottom">
+    <div class="tray glass" id="tray"></div>
+  </div>
+  <div class="side">
+    <button id="btnMap" class="sq glass" aria-label="House map"><span>🗺️</span><small>MAP</small></button>
+    <button id="btnReact" class="sq glass" aria-label="React"><span>😂</span><small>REACT</small></button>
+    <div class="react" id="react"></div>
+    <button id="btnMenu" class="sq glass" aria-label="Menu"><span>☰</span><small>MENU</small></button>
+    <div class="menu glass" id="menu">
+      <button id="btnSkip" class="btn btn-ghost small host-only">⏭ Skip ahead</button>
+      <button id="btnEnd" class="btn btn-ghost small host-only">⏹ End game</button>
+      <button id="btnLeaveG" class="btn btn-red small">🚪 Leave</button>
+    </div>
+  </div>
+  <div id="rooms" class="mapov"></div>
+  <div class="dropbar" id="dropbar"></div>
+  <div id="frozen" class="frozen"><div>🥶</div><b>FROZEN</b><span>Too many wrong taps</span></div>
+  <div id="joy" class="joy glass"><div id="joyKnob" class="joyknob"></div></div>
+  <div id="countdown" class="countdown"></div>
+  <div id="outScr" class="outscr"></div>
+</section>
+
+<!-- ROUND END -->
+<section id="result" class="screen"><div class="result-wrap" id="resultBody"></div></section>
+
+<!-- GAME OVER -->
+<section id="over" class="screen"><div class="over-wrap" id="overBody"></div></section>
+
+<!-- HOW TO PLAY -->
+<div id="intro" class="intro">
+  <div class="glass card">
+    <div class="slide on"><div class="big">🏠</div><h2>One big house</h2><p>Two teams. A whole house at night: living room, kitchen, bedrooms, attic, and a snowy garden.</p></div>
+    <div class="slide"><div class="big">🎁</div><h2>Hide it</h2><p>Everyone gets one Christmas item. You have 35 seconds. Walk around, look up, look under things, and tap the sneakiest spot.</p></div>
+    <div class="slide"><div class="big">🔦</div><h2>Find theirs</h2><p>Then the clock runs. Search every room for the other team's items. Three wrong taps and you freeze.</p></div>
+    <div class="slide"><div class="big">🔥</div><h2>Get roasted</h2><p>Hide it badly and the whole room will hear about it. Find the most and you carry your team.</p></div>
+    <div class="slide"><div class="big">🏆</div><h2>Best of 3</h2><p>Win 2 rounds and your team takes Christmas. Everyone gets a card to post.</p></div>
+    <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    <button id="btnIntro" class="btn btn-gold big" style="margin-top:0">Next</button>
+  </div>
+</div>
+
+<div id="confirm" class="intro"><div class="glass card"><div class="slide on"><div class="big" id="cfE">🚪</div><h2 id="cfT">Leave the game?</h2><p id="cfP">Your team will play without you. You can rejoin with the room code.</p></div>
+  <div class="row2" style="margin-top:18px"><button class="btn btn-ghost" id="cfNo">Stay</button><button class="btn btn-red" id="cfYes">Leave</button></div></div></div>
+<div id="err" class="err"></div>
+<audio id="music" src="music.mp3" loop preload="none"></audio>
+<script type="module" src="app.js?v=27"></script>
+</body>
+</html>
